@@ -2795,6 +2795,22 @@ function inboundsHighlight() {
     });
 }
 
+function tpi_label_injectFontStyles() {
+    if (document.querySelector('style.tpi-label-FONT')) return;
+
+    const style = document.createElement('style');
+    style.className = 'tpi-label-FONT';
+    style.textContent = `
+        .turboPiTitle * {
+            font-family: 'Roboto', Helvetica, Arial, sans-serif !important;
+            -webkit-font-smoothing: antialiased !important;
+            -moz-osx-font-smoothing: grayscale !important;
+            font-variant-ligatures: none !important;
+            text-rendering: optimizeLegibility !important;
+        }
+    `;
+    document.head.appendChild(style);
+}
 
 //A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-    
 //A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-A-    
@@ -2810,6 +2826,7 @@ function callTurboPI__once(){
         notMutation = false
         setTimeout(() => {
                 addTurboPiTitle()
+                tpi_label_injectFontStyles();
                 updateTimeElements();
                 checkAndApplyClassToRows();
                 setIconsToSortableStatus();

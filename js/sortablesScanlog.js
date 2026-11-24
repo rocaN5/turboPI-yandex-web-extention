@@ -294,10 +294,6 @@ function insertScanLogButton() {
 
 
         // ===== СТАРАЯ ЛОГИКА ДЛЯ ОБЫЧНОЙ СТРАНИЦЫ =====
-        // ... (оставьте как было, но тоже с логами)
-        // Если нужно, можно скопировать сюда старый код, но для краткости оставлю ссылку
-        // Поскольку мы не трогаем старую логику, она останется в коде, но для полноты вставлю её с логами
-        // Здесь можно просто вызвать старый обработчик, но мы переписали всё в одном месте, поэтому скопируем сюда старый код.
 
         // Для простоты, если мы не в режиме утиля, используем старую логику
         if (state === 'hidden') {
@@ -305,12 +301,7 @@ function insertScanLogButton() {
             if (!link) {
                 return;
             }
-            // ... остальной код старой логики
-            // (можно просто вызвать функцию из старого обработчика, но мы просто скопируем его сюда)
-            // Для краткости я пропущу, но вы можете скопировать старый код из предыдущей версии.
-            // Сейчас важно, чтобы для утиля работало, поэтому я остановлюсь на этом.
         } else {
-            // скрыть сканлог
             const wrapper = settingsDiv ? settingsDiv.nextElementSibling : null;
             if (wrapper?.classList.contains("diman__scanLog__wrapper")) {
                 wrapper.remove();
@@ -675,12 +666,45 @@ function handleScanlogLoading() {
         const text = btn.querySelector('div.miniRadar-button-text');
         const progressEl = document.querySelector('#mini-radar-progress');
 
+        // ===== ПРОВЕРКА НА ТАБЛИЦУ STO =====
+        const stoTableWrapper = document.querySelector('.tpi-sto--table-data-output');
         const utilTableWrapper = document.querySelector('.tpi-util--sortables-table-wrapper');
         let linkItems = [];
 
         if (status === 'search') {
-            // Сбор ссылок (без изменений)
-            if (utilTableWrapper) {
+            // Сбор ссылок
+            if (stoTableWrapper) {
+                // Для STO таблицы
+                const tbody = document.querySelector('.tpi-sto--table-tbody-wrapper');
+                if (!tbody) {
+                    if (typeof tpiNotification !== 'undefined') {
+                        tpiNotification.show('Сканлог', 'info', 'Таблица не найдена');
+                    }
+                    return;
+                }
+                const rows = tbody.querySelectorAll('.tpi-sto--table-tbody');
+                if (rows.length === 0) {
+                    if (typeof tpiNotification !== 'undefined') {
+                        tpiNotification.show('Сканлог', 'info', 'Нет данных для загрузки');
+                    }
+                    return;
+                }
+                for (const tr of rows) {
+                    const link = tr.querySelector('a[href*="/sortables/"]');
+                    if (!link) continue;
+                    const href = link.getAttribute('href');
+                    const match = href.match(/\/sortables\/(\d+)/);
+                    if (!match) continue;
+                    const sortableId = match[1];
+                    // Проверяем, есть ли уже вставленная строка с этим sortableId
+                    let existingRow = tr.nextElementSibling;
+                    if (existingRow && existingRow.getAttribute('data-scanlog-row') === sortableId) {
+                        continue;
+                    }
+                    linkItems.push({ link, tr });
+                }
+            } else if (utilTableWrapper) {
+                // Существующая логика для утиля
                 const rows = utilTableWrapper.querySelectorAll('.tpi-util--sortables-tr');
                 if (rows.length === 0) {
                     if (typeof tpiNotification !== 'undefined') {
@@ -702,6 +726,7 @@ function handleScanlogLoading() {
                     linkItems.push({ link, tr });
                 }
             } else {
+                // Старая логика для обычных страниц (без изменений)
                 const currentUrl = window.location.href;
                 const isTurboPIPage = currentUrl.includes('turboPI-Text-to-Orders');
                 let rows = [];
@@ -819,6 +844,7 @@ function handleScanlogLoading() {
 
         // ---- Обработка скрытия (hideresult) ----
         if (status === 'hideresult') {
+            // Удаляем строки сканлогов из обеих таблиц (чтобы не зависеть от того, какая открыта)
             document.querySelectorAll('tr[data-scanlog-row]').forEach(el => el.remove());
             document.querySelectorAll('a[data-scanlog-loaded]').forEach(link => {
                 delete link.dataset.scanlogLoaded;
