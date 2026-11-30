@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TURBOpi",
   "version": "3.23.1",
-  "version_name": "3.23.1_dev8",
+  "version_name": "3.23.1_dev9",
   "description": "Расширение для получения дополнительной информации из ПИ 💛",
   "permissions": [
     "activeTab",

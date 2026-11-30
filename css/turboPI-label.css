@@ -407,6 +407,7 @@ div.turboPiTitle:hover div.turboPi__options .turboPI__Autorithation{
     color: #fff;
 }
 
+.tpi-options--inBETA,
 .tpi-options--inDevelopment{
     width: 26px;
     height: 26px;
@@ -453,11 +454,19 @@ div.turboPiTitle:hover div.turboPi__options .turboPI__Autorithation{
     }
 }
 
+.tpi-options--inBETA:hover,
 .tpi-options--inDevelopment:hover{
     &::before{
         width: 100px;
         opacity: 1;
     }
+}
+
+.tpi-options--inBETA{
+    right: 10px !important;
+}
+.tpi-options--inBETA::before{
+    content: 'В разработке • BETA';
 }
 
 @keyframes devCircleJump {

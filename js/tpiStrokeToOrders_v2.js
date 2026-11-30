@@ -55,6 +55,9 @@ const tpi_sto_thead_preset = /*html*/`
         <th class="tpi-sto--table-thead-item">
             <div class="tpi-sto--table-thead-data">Дата отгрузки</div>
         </th>
+        <th class="tpi-sto--table-thead-item">
+            <div class="tpi-sto--table-thead-data">ПДО</div>
+        </th>
         <th class="tpi-sto--table-thead-item tpi-sto--table-thead-item-actions">
             <div class="tpi-sto--table-thead-data"></div>
         </th>
@@ -272,6 +275,16 @@ tpi_sto_icon_DAMAGED_prebrak =`
     <path d="M12 16v.01"></path>
 </svg>
 `,
+tpi_sto_icon_ticket_TRUE = `
+<svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg">
+    <path d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/>
+</svg>
+`,
+tpi_sto_icon_ticket_FALSE = `
+<svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 384 512" xmlns="http://www.w3.org/2000/svg">
+    <path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/>
+</svg>
+`,
 tpi_sto_icon_QR_print = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
     <path fill-rule="evenodd" clip-rule="evenodd" d="M21 7.505a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5V4.5A1.5 1.5 0 0 1 16.5 3h3A1.5 1.5 0 0 1 21 4.5v3.005zM9 7.5V4.504a1.5 1.5 0 0 0-1.498-1.5l-3-.003A1.5 1.5 0 0 0 3 4.5V7.5A1.5 1.5 0 0 0 4.5 9h3A1.5 1.5 0 0 0 9 7.5zM5 7V5.001l2 .002V7H5zm-.502 8.004 3-.003A1.5 1.5 0 0 1 9 16.5V19.5A1.5 1.5 0 0 1 7.5 21h-3A1.5 1.5 0 0 1 3 19.5v-2.996a1.5 1.5 0 0 1 1.498-1.5zM7 19H5v-1.997l2-.002V19zM19 5v2.005h-2V5h2zm0 11a1 1 0 1 1 2 0v3.5a1.5 1.5 0 0 1-1.498 1.5l-3.5.005a1 1 0 1 1-.003-2L19 19V16zM11 4v7H4a1 1 0 1 0 0 2h8a1 1 0 0 0 1-1V4a1 1 0 1 0-2 0zm2 16a1 1 0 1 1-2 0v-4a1 1 0 1 1 2 0v4zm3-3a1 1 0 0 0 1-1v-3h3a1 1 0 1 0 0-2h-4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1z" fill="currentColor"></path>
@@ -455,6 +468,11 @@ tpi_sto_icon_status_SEARCHING = `
     <path d="M464 256A208 208 0 1 0 48 256a208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256z"></path>
 </svg>
 `,
+tpi_sto_icon_status_SEARCHING_SECOND = `
+<svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <path d="M256 56c110.532 0 200 89.451 200 200 0 110.532-89.451 200-200 200-110.532 0-200-89.451-200-200 0-110.532 89.451-200 200-200m0-48C119.033 8 8 119.033 8 256s111.033 248 248 248 248-111.033 248-248S392.967 8 256 8zm0 168c-44.183 0-80 35.817-80 80s35.817 80 80 80 80-35.817 80-80-35.817-80-80-80z"/>
+</svg>
+`,
 tpi_sto_icon_status_MULTIPLE = `
 <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
     <path d="M464 256A208 208 0 1 1 48 256a208 208 0 1 1 416 0zM0 256a256 256 0 1 0 512 0A256 256 0 1 0 0 256zM294.6 151.2c-4.2-4.6-10.1-7.2-16.4-7.2C266 144 256 154 256 166.3l0 41.7-96 0c-17.7 0-32 14.3-32 32l0 32c0 17.7 14.3 32 32 32l96 0 0 41.7c0 12.3 10 22.3 22.3 22.3c6.2 0 12.1-2.6 16.4-7.2l84-91c3.5-3.8 5.4-8.7 5.4-13.9s-1.9-10.1-5.4-13.9l-84-91z"/>
@@ -540,16 +558,20 @@ let tpi_sto_prevLines = [];
                                             <p class="tpi-sto--textarea-status-index">2</p>
                                             <icon class="tpi-sto--textarea-status-icon">${tpi_sto_icon_status_SEARCHING}</icon>
                                         </li>
-                                        <li class="tpi-sto--textarea-status-list" tpi-status-list-id="found">
+                                        <li class="tpi-sto--textarea-status-list" tpi-status-list-id="searching second">
                                             <p class="tpi-sto--textarea-status-index">3</p>
+                                            <icon class="tpi-sto--textarea-status-icon">${tpi_sto_icon_status_SEARCHING_SECOND}</icon>
+                                        </li>
+                                        <li class="tpi-sto--textarea-status-list" tpi-status-list-id="found">
+                                            <p class="tpi-sto--textarea-status-index">4</p>
                                             <icon class="tpi-sto--textarea-status-icon">${tpi_sto_icon_status_FOUND}</icon>
                                         </li>
                                         <li class="tpi-sto--textarea-status-list" tpi-status-list-id="no data">
-                                            <p class="tpi-sto--textarea-status-index">4</p>
+                                            <p class="tpi-sto--textarea-status-index">5</p>
                                             <icon class="tpi-sto--textarea-status-icon">${tpi_sto_icon_status_NO_DATA}</icon>
                                         </li>
                                         <li class="tpi-sto--textarea-status-list" tpi-status-list-id="multiple">
-                                            <p class="tpi-sto--textarea-status-index">5</p>
+                                            <p class="tpi-sto--textarea-status-index">6</p>
                                             <icon class="tpi-sto--textarea-status-icon">${tpi_sto_icon_status_MULTIPLE}</icon>
                                         </li>
                                     </ul>
@@ -1889,6 +1911,7 @@ async function tpi_sto_waitForToken(timeout = 5000) {
 function tpi_sto_getStatusListIconHtml(status) {
     switch (status) {
         case 'searching': return tpi_sto_icon_status_SEARCHING;
+        case 'searching second': return tpi_sto_icon_status_SEARCHING_SECOND;
         case 'found':     return tpi_sto_icon_status_FOUND;
         case 'no data':   return tpi_sto_icon_status_NO_DATA;
         case 'multiple':  return tpi_sto_icon_status_MULTIPLE;
@@ -2222,6 +2245,32 @@ function tpi_sto_formatDamgedType(damagedType){
     }else return ''
 }
 
+//! Контейнер есть ли тикет на брак
+function tpi_sto_ticketCheckContainer(ticket){
+    if(ticket === true){
+        return /*html*/`
+            <div class="tpi-sto--sortable-ticket-wrapper" hasTicket="true" tpi-tooltip-data="Есть тикет на брак">
+                <i class="tpi-sto--sortable-ticket-icon">${tpi_sto_icon_ticket_TRUE}</i>
+                <p class="tpi-sto--sortable-ticket-title">Тикет есть</p>
+            </div>
+        `
+    }else if(ticket === false){
+        return /*html*/`
+            <div class="tpi-sto--sortable-ticket-wrapper" hasTicket="false" tpi-tooltip-data="Нет тикета на брак">
+                <i class="tpi-sto--sortable-ticket-icon">${tpi_sto_icon_ticket_FALSE}</i>
+                <p class="tpi-sto--sortable-ticket-title">Тикета нет</p>
+            </div>
+        `
+    }else if(ticket === null){
+        return /*html*/`
+            <div class="tpi-sto--sortable-ticket-wrapper" hasTicket="loading">
+                <i class="tpi-sto--sortable-ticket-icon tpi-sto--sortable-ticket-icon-skeleton"></i>
+                <p class="tpi-sto--sortable-ticket-title">Проверка</p>
+            </div>
+        `
+    }else return ''
+}
+
 function tpi_sto_buildActionsCell(item) {
     const actions = Array.isArray(item.actions) ? item.actions : [];
     if (!actions.length) return '';
@@ -2284,6 +2333,7 @@ function tpi_sto_buildTableRow(item, index, hasAnyActions, groupSize = 1, groupP
     const createdAt = item.createdAt ? new Date(item.createdAt) : null;
     const arrivedDateTime = item.arrivedDateTime ? new Date(item.arrivedDateTime) : null;
     const shippedDateTime = item.shippedDateTime ? new Date(item.shippedDateTime) : null;
+    const plannedShipmentDateTime = item.plannedShipmentDateTime ? new Date(item.plannedShipmentDateTime) : null;
 
     const formatDate = (date) => date ? date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
     const formatTime = (date) => date ? date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
@@ -2365,7 +2415,10 @@ function tpi_sto_buildTableRow(item, index, hasAnyActions, groupSize = 1, groupP
                     <a href="https://logistics.market.yandex.ru/sorting-center/${sortingCenterId}/sortables/${sortableId}" target="_blank" class="tpi-sto--sortable-data-link" tpi-tooltip-data="гм: ${sortableBarcode}" tpi-sto-search-anchor="sortableBarcode">
                         <p>${sortableBarcode}</p>
                     </a>
-                    ${tpi_sto_formatDamgedType(damagedStatus)}
+                    <div class="tpi-sto--sortable-extra-info-wrapper">
+                        ${tpi_sto_formatDamgedType(damagedStatus)}
+                        ${damagedStatus === 'PRE_DAMAGED' ? tpi_sto_ticketCheckContainer(null) : ''}
+                    </div>
                 </div>
             </div>
         </td>
@@ -2610,6 +2663,18 @@ function tpi_sto_buildTableRow(item, index, hasAnyActions, groupSize = 1, groupP
         `;
     })();
 
+    const plannedShipmentCell = (() => {
+        if (!plannedShipmentDateTime) return nullCell;
+        const date = formatDate(plannedShipmentDateTime);
+        const time = formatTime(plannedShipmentDateTime);
+        return /*html*/`
+            <td class="tpi-sto--table-tbody-item">
+                <div class="tpi-sto--table-tbody-data" tpi-sto-search-anchor="plannedShippedDate"><i class="tpi-sto--table-tbody-data-icon">${tpi_sto_icon_calendar}</i><p class="tpi-sto--table-tbody-data-sortable-status">${date}</p></div>
+                <div class="tpi-sto--table-tbody-data" tpi-sto-search-anchor="plannedShippedTime"><i class="tpi-sto--table-tbody-data-icon">${tpi_sto_icon_clock}</i><p class="tpi-sto--table-tbody-data-sortable-status">${time}</p></div>
+            </td>
+        `;
+    })();
+
     const actionsCell = hasAnyActions
         ? (() => {
             const inner = tpi_sto_buildActionsCell(item);
@@ -2651,6 +2716,7 @@ function tpi_sto_buildTableRow(item, index, hasAnyActions, groupSize = 1, groupP
             ${createdCell}
             ${arrivedCell}
             ${shippedCell}
+            ${plannedShipmentCell}
             ${actionsCell}
         </tr>
     `;
@@ -2972,7 +3038,6 @@ function tpi_sto_initTableActionButtons() {
 }
 
 //! Дополнительный поиск данных по родительским грузоместам (lotExternalId),
-//! начинающимся с F1 / F2 / F3 / F6
 async function tpi_sto_fetchExtraParentData(tbody, sortingCenterId, token) {
     const loadingEls = tbody.querySelectorAll('.tpi-sto--table-tbody-data-extra-loading');
     if (!loadingEls.length) return;
@@ -3172,16 +3237,32 @@ async function tpi_sto_handleSearch() {
         const type = tpi_sto_detectQueryType(value);
         let data = [];
         let isSuccess = false;
+
+        //! Первый проход — по «родному» типу
         try {
             data = await tpi_sto_fetchData(type, value, sortingCenterId, token);
             isSuccess = true;
         } catch (_) {}
 
+        //! Если первый проход ничего не дал — второй проход по альтернативному типу
+        if (!isSuccess || !data || data.length === 0) {
+            tpi_sto_setStatusForValue(value, 'searching second');
+
+            const fallbackType = type === 1 ? 2 : 1;
+            try {
+                const fallbackData = await tpi_sto_fetchData(fallbackType, value, sortingCenterId, token);
+                if (fallbackData && fallbackData.length > 0) {
+                    data = fallbackData;
+                    isSuccess = true;
+                }
+            } catch (_) {}
+        }
+
         completed++;
         if (isSuccess) successCount++;
         updateProgress();
 
-        //! Определяем статус и сразу обновляем li-шки (не дожидаясь сборки таблицы)
+        //! Финальный статус (перетирает 'searching' / 'searching second')
         let status;
         if (!isSuccess || !data || data.length === 0) {
             status = 'no data';
@@ -3276,6 +3357,7 @@ async function tpi_sto_handleSearch() {
     tpi_sto_computeEmptyColumns();
     //! Запуск фоновый доп. поиск по родительским ГМ (не блокирует UI)
     tpi_sto_fetchExtraParentData(tbody, sortingCenterId, token);
+    tpi_sto_fetchTicketCheckData()
 
     searchButton.setAttribute('tpi-sto-serach-button-state', 'static');
     searchButton.disabled = false;
@@ -3283,4 +3365,134 @@ async function tpi_sto_handleSearch() {
     const oldSpan = pElement?.querySelector('.tpi-sto--start-searching-percent');
     if (oldSpan) oldSpan.remove();
     if (animationId) cancelAnimationFrame(animationId);
+}
+
+//! Поиск тикета в предбраке
+
+async function tpi_sto_fetchTicketCheckData() {
+    const tbody = document.querySelector('.tpi-sto--table-tbody-wrapper');
+    if (!tbody) return;
+
+    const pending = tbody.querySelectorAll('.tpi-sto--sortable-ticket-wrapper[hasTicket="loading"]');
+
+    for (const ticketWrapper of pending) {
+        const row = ticketWrapper.closest('tr');
+        const scanButton = row?.querySelector('button[tpi-action-type="scan-download"]');
+
+        let hasCreate = false;
+        if (scanButton) {
+            try {
+                hasCreate = await tpi_sto_checkScanLogForTicket(scanButton, row);
+            } catch (err) {
+                hasCreate = false;
+            }
+        }
+
+        ticketWrapper.outerHTML = tpi_sto_ticketCheckContainer(hasCreate);
+    }
+}
+
+async function tpi_sto_checkScanLogForTicket(scanButton, row) {
+    const sortableId = tpi_sto_getSortableIdFromTicketRow(scanButton, row);
+
+    const sortingCenterId = tpi_sto_getSortingCenterId(scanButton, row);
+
+    if (!sortableId || !sortingCenterId) {
+        return false;
+    }
+
+    if (typeof XLSX === 'undefined') {
+        return false;
+    }
+
+    const apiUrl = `https://logistics.market.yandex.ru/api/sorting-center/${sortingCenterId}/sortable/scanlog?sortableId=${sortableId}`;
+
+    try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+            return false;
+        }
+
+        const arrayBuffer = await response.arrayBuffer();
+        const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+        if (!workbook.SheetNames.length) return false;
+
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+        const data = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+        const result = tpi_sto_excelHasCreateOperation(data);
+        return result;
+    } catch (err) {
+        return false;
+    }
+}
+
+function tpi_sto_getSortableIdFromTicketRow(button, row) {
+    if (row) {
+        const fromAttr = row.getAttribute('tpi-sto-sortable-id');
+        if (fromAttr && /^\d+$/.test(fromAttr)) return fromAttr;
+
+        const fromDataset = row.dataset?.stoSortableId;
+        if (fromDataset && /^\d+$/.test(fromDataset)) return fromDataset;
+
+        const linkInRow = row.querySelector('a[href*="/sortables/"]');
+        if (linkInRow) {
+            const m = (linkInRow.getAttribute('href') || '').match(/\/sortables\/(\d+)/);
+            if (m) return m[1];
+        }
+    }
+
+    const candidates = [
+        button?.getAttribute('href'),
+        button?.getAttribute('data-href'),
+        button?.getAttribute('data-url'),
+        button?.getAttribute('data-scan-url'),
+        button?.getAttribute('data-scanlog-url'),
+        button?.getAttribute('data-sortable-id'),
+        button?.dataset?.href,
+        button?.dataset?.url,
+        button?.dataset?.scanUrl,
+        button?.dataset?.scanlogUrl,
+        button?.dataset?.sortableId,
+    ];
+    for (const src of candidates) {
+        if (!src) continue;
+        let m = src.match(/\/sortables\/(\d+)/);
+        if (m) return m[1];
+        m = src.match(/[?&]sortableId=(\d+)/);
+        if (m) return m[1];
+        if (/^\d+$/.test(src)) return src;
+    }
+    return null;
+}
+
+function tpi_sto_excelHasCreateOperation(data) {
+    const header = data[0] || [];
+    const rows = data.slice(1);
+
+    const operationIndex = header.findIndex(cell =>
+        cell?.toString().trim().toLowerCase().includes('операция')
+    );
+    const resultIndex = header.findIndex(cell =>
+        cell?.toString().trim().toLowerCase().includes('результат')
+    );
+
+    if (operationIndex === -1 || resultIndex === -1) return false;
+
+    let hasCreate = false;
+    let hasSuccess = false;
+
+    for (const row of rows) {
+        if (!row) continue;
+        const opCell = String(row[operationIndex] ?? '').trim();
+        const resCell = String(row[resultIndex] ?? '').trim();
+        if (opCell.includes('sc.display.operation.CREATE') || opCell.includes('operation.CREATE') || opCell.includes('CREATE')) {
+            hasCreate = true;
+        }
+        if (/Успех/i.test(resCell) || /Success/i.test(resCell)) {
+            hasSuccess = true;
+        }
+        if (hasCreate && hasSuccess) return true;
+    }
+    return false;
 }
