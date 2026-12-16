@@ -1,0 +1,1 @@
+python3 build_emoji.py icon_01.png icon_02.png icon_03.png

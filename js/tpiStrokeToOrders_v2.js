@@ -3247,6 +3247,7 @@ async function tpi_sto_handleSearch() {
         //! Если первый проход ничего не дал — второй проход по альтернативному типу
         if (!isSuccess || !data || data.length === 0) {
             tpi_sto_setStatusForValue(value, 'searching second');
+            await new Promise(r => setTimeout(r, 300));
 
             const fallbackType = type === 1 ? 2 : 1;
             try {

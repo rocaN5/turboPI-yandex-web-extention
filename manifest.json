@@ -1,123 +1,131 @@
 {
-  "manifest_version": 3,
-  "name": "TURBOpi",
-  "version": "3.23.1",
-  "version_name": "3.23.1_dev9",
-  "description": "Расширение для получения дополнительной информации из ПИ 💛",
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "downloads",
-    "clipboardWrite",
-    "storage"
-  ],
-    "host_permissions": [
-    "https://hubs.market.yandex.ru/*",
-    "https://logistics.market.yandex.ru/*"
-  ],
-  "content_scripts": [
-    {
-      "matches": [
-        "https://logistics.market.yandex.ru/*",
-        "https://hubs.market.yandex.ru/*",
-        "https://sorting-center.logistics.yandex.ru/*"
-      ],
-      "js": [
-        "libs/firebase-app.js",
-        "libs/firebase-firestore.js",
-        "libs/xlsx.full.min.js",
-        "libs/dom-to-image-more.min.js",
-        "libs/dom-to-image.min.js",
-        "libs/html2canvas.min.js",
-        "libs/qrcode.min.js",
-        "libs/pdf.min.js",
-        "libs/echarts.min.js",
-        
-        "js/tokenSAVE.js",
-        "js/tpiTooltips.js",
-        "js/anomalyBoard.js",
-        "js/turboPI-label.js",
-        "js/predBrak.js",
-        "js/notifications.js",
-        "js/sortablesScanlog.js",
-        "js/content.js",
-        "js/strokesToOreders.js",
-        "js/firebase.js",
-        "js/quickLots.js",
-        "js/batchGroupUpdate.js",
-        "js/inboundsFile.js",
-        "js/tpiSettings.js",
-        "js/tpiCartControl.js",
-        "js/fixOutboundsNames.js",
-        "js/tpiSortables.js",
-        "js/tpiSortablesTable.js",
-        "js/tpiOrdersFromPDF.js",
-        "js/tpiUtilData.js",
-        "js/tpiStrokeToOrders_v2.js"
-      ],
-      "css": [
-        "css/styles.css",
-        "css/tpiTooltips.css",
-        "css/turboPI-label.css",
-        "css/strokesToOreders.css",
-        "css/tpiStrokeToOrders_v2.css",
-        "css/tpiStrokeToOrders_v2_icons.css",
-        "css/batchGroupUpdate.css",
-        "css/quickLots.css",
-        "css/quickLots-icons.css",
-        "css/statusIcons.css",
-        "css/missedShiping.css",
-        "css/fos-traker.css",
-        "css/scanLog.css",
-        "css/scanLog__icons.css",
-        "css/proection3d.css",
-        "css/batchMap.css",
-        "css/inbounds.css",
-        "css/scanLog_sortables.css",
-        "css/notifications.css",
-        "css/inboundsFile.css",
-        "css/predBrak.css",
-        "css/tpiSettings.css",
-        "css/tpiCartControl.css",
-        "css/anomalyBoard.css",
-        "css/tpiSortables.css",
-        "css/tpiSortablesTable.css",
-        "css/tpiOrdersFromPDF.css",
-        "css/tpiUtilData.css"
-      ]
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "libs/xlsx.full.min.js",
-        "fonts/Roboto-Regular.ttf",
-        "fonts/Montserrat-Regular.ttf",
-        "fonts/*",
-        "img/svg/*",
-        "js/tokenGET.js",
-        "libs/three/three.min.js",
-        "libs/three/OrbitControls.js",
-        "concept/*",
-        "libs/three/*",
-        "libs/pdf.min.js",
-        "libs/pdf.mjs",
-        "libs/pdf.worker.mjs"
-      ],
-      "matches": ["<all_urls>"]
-    }
-  ],
-  "icons": {
-    "16": "img/piTurboIcon.png",
-    "48": "img/piTurboIcon.png",
-    "128": "img/piTurboIcon.png"
-  },
-  "action": {
-    "default_popup": "html/popup.html",
-    "default_icon": {
-      "16": "img/piTurboIcon.png",
-      "48": "img/piTurboIcon.png",
-      "128": "img/piTurboIcon.png"
-    }
-  }
+	"manifest_version": 3,
+	"name": "TURBOpi",
+	"version": "3.24.0",
+	"version_name": "3.24.0_dev0",
+	"description": "Расширение для получения дополнительной информации из ПИ 💛",
+	"permissions": [
+		"activeTab",
+		"scripting",
+		"downloads",
+		"clipboardWrite",
+		"storage"
+	],
+	"background": {
+		"service_worker": "js/background.js"
+	},
+	"host_permissions": [
+		"https://hubs.market.yandex.ru/*",
+		"https://logistics.market.yandex.ru/*"
+	],
+	"content_scripts": [
+		{
+			"matches": [
+				"https://logistics.market.yandex.ru/*",
+				"https://hubs.market.yandex.ru/*",
+				"https://sorting-center.logistics.yandex.ru/*"
+			],
+			"js": [
+				"libs/firebase-app.js",
+				"libs/firebase-firestore.js",
+				"libs/xlsx.full.min.js",
+				"libs/xlsx.bundle.js",
+				"libs/dom-to-image-more.min.js",
+				"libs/dom-to-image.min.js",
+				"libs/html2canvas.min.js",
+				"libs/qrcode.min.js",
+				"libs/pdf.min.js",
+				"libs/echarts.min.js",
+				"libs/jszip.min.js",
+
+				"js/tokenSAVE.js",
+				"js/tpiTooltips.js",
+				"js/anomalyBoard.js",
+				"js/turboPI-label.js",
+				"js/predBrak.js",
+				"js/notifications.js",
+				"js/sortablesScanlog.js",
+				"js/content.js",
+				"js/strokesToOreders.js",
+				"js/firebase.js",
+				"js/quickLots.js",
+				"js/batchGroupUpdate.js",
+				"js/inboundsFile.js",
+				"js/tpiSettings.js",
+				"js/tpiCartControl.js",
+				"js/fixOutboundsNames.js",
+				"js/tpiSortables.js",
+				"js/tpiSortablesTable.js",
+				"js/tpiOrdersFromPDF.js",
+				"js/tpiUtilData.js",
+				"js/tpiStrokeToOrders_v2.js",
+				"js/tpiAr.js"
+			],
+			"css": [
+				"css/styles.css",
+				"css/tpiTooltips.css",
+				"css/turboPI-label.css",
+				"css/strokesToOreders.css",
+				"css/tpiStrokeToOrders_v2.css",
+				"css/tpiStrokeToOrders_v2_icons.css",
+				"css/batchGroupUpdate.css",
+				"css/quickLots.css",
+				"css/quickLots-icons.css",
+				"css/statusIcons.css",
+				"css/missedShiping.css",
+				"css/fos-traker.css",
+				"css/scanLog.css",
+				"css/scanLog__icons.css",
+				"css/proection3d.css",
+				"css/batchMap.css",
+				"css/inbounds.css",
+				"css/scanLog_sortables.css",
+				"css/notifications.css",
+				"css/inboundsFile.css",
+				"css/predBrak.css",
+				"css/tpiSettings.css",
+				"css/tpiCartControl.css",
+				"css/anomalyBoard.css",
+				"css/tpiSortables.css",
+				"css/tpiSortablesTable.css",
+				"css/tpiOrdersFromPDF.css",
+				"css/tpiUtilData.css",
+				"css/tpiAr.css",
+				"css/tpiAr_extra.css"
+			]
+		}
+	],
+	"web_accessible_resources": [
+		{
+			"resources": [
+				"libs/xlsx.full.min.js",
+				"fonts/Roboto-Regular.ttf",
+				"fonts/Montserrat-Regular.ttf",
+				"fonts/*",
+				"img/svg/*",
+				"js/tokenGET.js",
+				"libs/three/three.min.js",
+				"libs/three/OrbitControls.js",
+				"concept/*",
+				"libs/three/*",
+				"libs/pdf.min.js",
+				"libs/pdf.mjs",
+				"libs/pdf.worker.mjs"
+			],
+			"matches": ["<all_urls>"]
+		}
+	],
+	"icons": {
+		"16": "img/piTurboIcon.png",
+		"48": "img/piTurboIcon.png",
+		"128": "img/piTurboIcon.png"
+	},
+	"action": {
+		"default_popup": "html/popup.html",
+		"default_icon": {
+			"16": "img/piTurboIcon.png",
+			"48": "img/piTurboIcon.png",
+			"128": "img/piTurboIcon.png"
+		}
+	}
 }

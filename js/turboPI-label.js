@@ -6,162 +6,193 @@ const MAX_TOKEN_ATTEMPTS = 10;
 const TOKEN_RETRY_INTERVAL = 2000; // 2 секунды в миллисекундах
 let tpi_adding_in_progress = false;
 
-const tpi_i_label_update = `
-<svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-    <path d="M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160 352 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l111.5 0c0 0 0 0 0 0l.4 0c17.7 0 32-14.3 32-32l0-112c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 35.2L414.4 97.6c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM39 289.3c-5 1.5-9.8 4.2-13.7 8.2c-4 4-6.7 8.8-8.1 14c-.3 1.2-.6 2.5-.8 3.8c-.3 1.7-.4 3.4-.4 5.1L16 432c0 17.7 14.3 32 32 32s32-14.3 32-32l0-35.1 17.6 17.5c0 0 0 0 0 0c87.5 87.4 229.3 87.4 316.7 0c24.4-24.4 42.1-53.1 52.9-83.8c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-.1-.1L125.6 352l34.4 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L48.4 288c-1.6 0-3.2 .1-4.8 .3s-3.1 .5-4.6 1z"></path>
-</svg>
+const tpi_i_label_update = /*html*/ `
+	<svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+		<path d="M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160 352 160c-17.7 0-32 14.3-32 32s14.3 32 32 32l111.5 0c0 0 0 0 0 0l.4 0c17.7 0 32-14.3 32-32l0-112c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 35.2L414.4 97.6c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM39 289.3c-5 1.5-9.8 4.2-13.7 8.2c-4 4-6.7 8.8-8.1 14c-.3 1.2-.6 2.5-.8 3.8c-.3 1.7-.4 3.4-.4 5.1L16 432c0 17.7 14.3 32 32 32s32-14.3 32-32l0-35.1 17.6 17.5c0 0 0 0 0 0c87.5 87.4 229.3 87.4 316.7 0c24.4-24.4 42.1-53.1 52.9-83.8c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-.1-.1L125.6 352l34.4 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L48.4 288c-1.6 0-3.2 .1-4.8 .3s-3.1 .5-4.6 1z"></path>
+	</svg>
 `,
-tpi_i_label_ordersFromEAPP = `
-<svg xmlns="http://www.w3.org/2000/svg" version="1.2" viewBox="0 0 20 18" width="20" height="18">
-    <path d="M12.26,5.62c-.63,0-1.14-.5-1.14-1.13V0h-5.62c-1.24,0-2.25,1.01-2.25,2.25v13.5c0,1.24,1.01,2.25,2.25,2.25h9c1.24,0,2.25-1.01,2.25-2.25V5.62h-4.49ZM14.98,13.99c0,.4-.21.76-.56.96l-3.87,2.21c-.34.2-.76.2-1.1,0l-3.87-2.21c-.35-.2-.56-.56-.56-.96v-4.42c0-.4.21-.76.56-.96l3.87-2.21c.34-.2.76-.2,1.1,0l3.87,2.21c.35.2.56.56.56.96v4.42Z"/>
-    <polygon points="12.25 0 12.25 4.5 16.75 4.5 12.25 0" fill="currentcolor"/>
-    <path d="M13.82,13.48v-3.4c0-.3-.16-.58-.42-.73l-2.97-1.7c-.26-.15-.59-.15-.85,0l-2.97,1.7c-.26.15-.42.43-.42.73v3.4c0,.3.16.58.42.73l2.97,1.7c.26.15.59.15.85,0l2.97-1.7c.26-.15.42-.43.42-.73h0Z" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M10,16.02v-4.24" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M10,11.78l3.7-2.14" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M6.3,9.64l3.7,2.14" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+	tpi_i_label_ordersFromEAPP = /*html*/ `
+	<svg xmlns="http://www.w3.org/2000/svg" version="1.2" viewBox="0 0 20 18" width="20" height="18">
+		<path d="M12.26,5.62c-.63,0-1.14-.5-1.14-1.13V0h-5.62c-1.24,0-2.25,1.01-2.25,2.25v13.5c0,1.24,1.01,2.25,2.25,2.25h9c1.24,0,2.25-1.01,2.25-2.25V5.62h-4.49ZM14.98,13.99c0,.4-.21.76-.56.96l-3.87,2.21c-.34.2-.76.2-1.1,0l-3.87-2.21c-.35-.2-.56-.56-.56-.96v-4.42c0-.4.21-.76.56-.96l3.87-2.21c.34-.2.76-.2,1.1,0l3.87,2.21c.35.2.56.56.56.96v4.42Z"/>
+		<polygon points="12.25 0 12.25 4.5 16.75 4.5 12.25 0" fill="currentcolor"/>
+		<path d="M13.82,13.48v-3.4c0-.3-.16-.58-.42-.73l-2.97-1.7c-.26-.15-.59-.15-.85,0l-2.97,1.7c-.26.15-.42.43-.42.73v3.4c0,.3.16.58.42.73l2.97,1.7c.26.15.59.15.85,0l2.97-1.7c.26-.15.42-.43.42-.73h0Z" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/>
+		<path d="M10,16.02v-4.24" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/>
+		<path d="M10,11.78l3.7-2.14" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/>
+		<path d="M6.3,9.64l3.7,2.14" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/>
+	</svg>
 `,
-tpi_i_label_utilControl = `
-<svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="20" height="18">
-    <path d="M20 6a1 1 0 0 1 .117 1.993l-.117 .007h-.081l-.919 11a3 3 0 0 1 -2.824 2.995l-.176 .005h-8c-1.598 0 -2.904 -1.249 -2.992 -2.75l-.005 -.167l-.923 -11.083h-.08a1 1 0 0 1 -.117 -1.993l.117 -.007h16zm-9.489 5.14a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z"/>
-    <path d="M14 2a2 2 0 0 1 2 2a1 1 0 0 1 -1.993 .117l-.007 -.117h-4l-.007 .117a1 1 0 0 1 -1.993 -.117a2 2 0 0 1 1.85 -1.995l.15 -.005h4z"/>
-</svg>
+	tpi_i_label_utilControl = /*html*/ `
+	<svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="20" height="18">
+		<path d="M20 6a1 1 0 0 1 .117 1.993l-.117 .007h-.081l-.919 11a3 3 0 0 1 -2.824 2.995l-.176 .005h-8c-1.598 0 -2.904 -1.249 -2.992 -2.75l-.005 -.167l-.923 -11.083h-.08a1 1 0 0 1 -.117 -1.993l.117 -.007h16zm-9.489 5.14a1 1 0 0 0 -1.218 1.567l1.292 1.293l-1.292 1.293l-.083 .094a1 1 0 0 0 1.497 1.32l1.293 -1.292l1.293 1.292l.094 .083a1 1 0 0 0 1.32 -1.497l-1.292 -1.293l1.292 -1.293l.083 -.094a1 1 0 0 0 -1.497 -1.32l-1.293 1.292l-1.293 -1.292l-.094 -.083z"/>
+		<path d="M14 2a2 2 0 0 1 2 2a1 1 0 0 1 -1.993 .117l-.007 -.117h-4l-.007 .117a1 1 0 0 1 -1.993 -.117a2 2 0 0 1 1.85 -1.995l.15 -.005h4z"/>
+	</svg>
 `,
-tpi_i_label_strokeToOrders_v2 = `
-<svg stroke="currentColor" width="20" height="18" fill="none" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
-    <path d="M21 6H3"/>
-    <path d="M10 12H3"/>
-    <path d="M10 18H3"/>
-    <circle cx="17" cy="15" r="3"/>
-    <path d="m21 19-1.9-1.9"/>
-</svg>
-
-`
+	tpi_i_label_strokeToOrders_v2 = /*html*/ `
+	<svg stroke="currentColor" width="20" height="18" fill="none" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+		<path d="M21 6H3"/>
+		<path d="M10 12H3"/>
+		<path d="M10 18H3"/>
+		<circle cx="17" cy="15" r="3"/>
+		<path d="m21 19-1.9-1.9"/>
+	</svg>
+`,
+	tpi_i_label_ar = /*html*/ `
+	<svg xmlns="http://www.w3.org/2000/svg" width="20" height="18"  viewBox="0 0 20 18">
+		<path d="M12.26,5.62c-.63,0-1.14-.5-1.14-1.13V0h-5.62C4.26,0,3.25,1.01,3.25,2.25v13.5c0,1.24,1.01,2.25,2.25,2.25h4.35v-2.48l6.9-6.9v-2.99h-4.49Z"/>
+		<polygon points="12.25 0 12.25 4.5 16.75 4.5 12.25 0"/ fill="currentcolor"/>
+		<path d="M10.48,16.11v1.89h1.89l4.62-4.62-1.89-1.89-4.62,4.62ZM18.26,10.85l-.63-.63c-.35-.35-.91-.35-1.26,0,0,0,0,0,0,0l-.63.63,1.89,1.89.63-.63c.35-.35.35-.91,0-1.26,0,0,0,0,0,0"/>
+	</svg>
+`,
+	tpi_i_search_progress = /*html*/ `
+	<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="36" height="36" role="img" color="currentColor">
+		<defs>
+			<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+				<stop offset="0" stop-color="#ff0070"></stop>
+				<stop offset="1" stop-color="#ffcc00"></stop>
+			</linearGradient>
+		</defs>
+		<circle cx="16" cy="16" r="12" fill="none" stroke="#e8e8e8" stroke-width="4"></circle>
+		<circle cx="16" cy="16" r="12" fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round" stroke-dasharray="53.53 21.87" transform="rotate(-90 16 16)"></circle>
+		<text x="16" y="16" text-anchor="middle" dominant-baseline="central" font-weight="800" fill="currentColor" style="font-size: .6rem;">%</text>
+	</svg>
+`;
 
 function getTPIversion(url) {
-    if (url.startsWith('https://hubs.market.yandex.ru/') || 'https://sorting-center.logistics.yandex.ru/') {
-        return "new";
-    } else if (url.startsWith('https://logistics.market.yandex.ru/')) {
-        return "old";
-    }
-    return "unknown";
+	if (
+		url.startsWith("https://hubs.market.yandex.ru/") ||
+		"https://sorting-center.logistics.yandex.ru/"
+	) {
+		return "new";
+	} else if (url.startsWith("https://logistics.market.yandex.ru/")) {
+		return "old";
+	}
+	return "unknown";
 }
 
 function getLoginFromCookies() {
-    const cookies = document.cookie.split(';');
-    for (let cookie of cookies) {
-        const [name, value] = cookie.trim().split('=');
-        if (name === 'yandex_login') {
-            return decodeURIComponent(value);
-        }
-    }
-    return null;
+	const cookies = document.cookie.split(";");
+	for (let cookie of cookies) {
+		const [name, value] = cookie.trim().split("=");
+		if (name === "yandex_login") {
+			return decodeURIComponent(value);
+		}
+	}
+	return null;
 }
 
 function processTokenAndLogin() {
-    // Проверяем, определена ли переменная tpiUserTOKEN
-    if (typeof tpiUserTOKEN !== 'undefined' && tpiUserTOKEN !== null) {
-        const login = getLoginFromCookies();
-        
-        if (login) {
-            // ОБНОВЛЯЕМ АТРИБУТ С ЛОГИНОМ
-            const wrapper = document.querySelector('.turboPi__wrapper');
-            if (wrapper) {
-                wrapper.setAttribute('tpi-active-user', login); // Вставляем сам логин
-            }
-            
-            // Также обновляем текст в блоке пользователя
-            const userInfoElement = document.querySelector('.auth__userData-info');
-            if (userInfoElement) {
-                userInfoElement.textContent = login;
-            }
-            
-            // Сохраняем в глобальную переменную
-            window.tpi_activeUser = {
-                token: tpiUserTOKEN,
-                login: login
-            };
-            
-            console.log('📌 Текущий пользователь:', login);
-            return true;
-        } else {
-            console.log('Login not found in cookies');
-        }
-    }
-    
-    return false;
+	// Проверяем, определена ли переменная tpiUserTOKEN
+	if (typeof tpiUserTOKEN !== "undefined" && tpiUserTOKEN !== null) {
+		const login = getLoginFromCookies();
+
+		if (login) {
+			// ОБНОВЛЯЕМ АТРИБУТ С ЛОГИНОМ
+			const wrapper = document.querySelector(".turboPi__wrapper");
+			if (wrapper) {
+				wrapper.setAttribute("tpi-active-user", login); // Вставляем сам логин
+			}
+
+			// Также обновляем текст в блоке пользователя
+			const userInfoElement = document.querySelector(
+				".auth__userData-info",
+			);
+			if (userInfoElement) {
+				userInfoElement.textContent = login;
+			}
+
+			// Сохраняем в глобальную переменную
+			window.tpi_activeUser = {
+				token: tpiUserTOKEN,
+				login: login,
+			};
+
+			console.log("📌 Текущий пользователь:", login);
+			return true;
+		} else {
+			console.log("Login not found in cookies");
+		}
+	}
+
+	return false;
 }
 
 function retryTokenProcessing() {
-    tokenAttempts++;
-    
-    if (tokenAttempts <= MAX_TOKEN_ATTEMPTS) {
-        if (processTokenAndLogin()) {
-            console.log('Token processing successful');
-            return true;
-        } else {
-            console.log(`Retrying in ${TOKEN_RETRY_INTERVAL/1000} seconds...`);
-            setTimeout(retryTokenProcessing, TOKEN_RETRY_INTERVAL);
-            return false;
-        }
-    } else {
-        console.log('Max token retrieval attempts reached');
-        
-        // Устанавливаем значение по умолчанию
-        const wrapper = document.querySelector('.turboPi__wrapper');
-        if (wrapper) {
-            wrapper.setAttribute('tpi-active-user', 'unset');
-        }
-        
-        return false;
-    }
+	tokenAttempts++;
+
+	if (tokenAttempts <= MAX_TOKEN_ATTEMPTS) {
+		if (processTokenAndLogin()) {
+			console.log("Token processing successful");
+			return true;
+		} else {
+			console.log(
+				`Retrying in ${TOKEN_RETRY_INTERVAL / 1000} seconds...`,
+			);
+			setTimeout(retryTokenProcessing, TOKEN_RETRY_INTERVAL);
+			return false;
+		}
+	} else {
+		console.log("Max token retrieval attempts reached");
+
+		// Устанавливаем значение по умолчанию
+		const wrapper = document.querySelector(".turboPi__wrapper");
+		if (wrapper) {
+			wrapper.setAttribute("tpi-active-user", "unset");
+		}
+
+		return false;
+	}
 }
 
 async function getRemoteVersion() {
-    const url = 'https://raw.githubusercontent.com/rocaN5/turboPI-yandex-web-extention/main/manifest.json';
-    try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
-        
-        const response = await fetch(url, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        
-        if (!response.ok) throw new Error('Network response was not ok');
-        const manifest = await response.json();
-        return manifest.version;
-    } catch (error) {
-        return null;
-    }
+	const url =
+		"https://raw.githubusercontent.com/rocaN5/turboPI-yandex-web-extention/main/manifest.json";
+	try {
+		const controller = new AbortController();
+		const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+		const response = await fetch(url, { signal: controller.signal });
+		clearTimeout(timeoutId);
+
+		if (!response.ok) throw new Error("Network response was not ok");
+		const manifest = await response.json();
+		return manifest.version;
+	} catch (error) {
+		return null;
+	}
 }
 
 async function addTurboPiTitle() {
-    // Если уже выполняется вставка или блок существует — выходим
-    if (tpi_adding_in_progress || document.querySelector('.turboPiTitle')) {
-        return;
-    }
-    tpi_adding_in_progress = true;
+	// Если уже выполняется вставка или блок существует — выходим
+	if (tpi_adding_in_progress || document.querySelector(".turboPiTitle")) {
+		return;
+	}
+	tpi_adding_in_progress = true;
 
-    const targetDiv = document.querySelector('div[data-tid="c08f713 7915f99e"]');
-    const targetDivExtra = document.querySelector('div.cursor-pointer');
-    
-    // Ваше оригинальное условие
-    if (targetDiv && !document.querySelector('.turboPiTitle') || targetDivExtra && !document.querySelector('.turboPiTitle')) {
-        
-        // Получаем версию с GitHub
-        const remoteVersion = await getRemoteVersion();
-        
-        // После ожидания проверяем, не вставил ли блок другой вызов
-        if (document.querySelector('.turboPiTitle')) {
-            tpi_adding_in_progress = false;
-            return;
-        }
-        
-        const needUpdate = remoteVersion && remoteVersion !== turboPi__version;
-        const updateWrapperStyle = needUpdate ? '' : 'style="display: none;"';
+	const targetDiv = document.querySelector(
+		'div[data-tid="c08f713 7915f99e"]',
+	);
+	const targetDivExtra = document.querySelector("div.cursor-pointer");
 
-        const newDiv = document.createElement('div');
-        newDiv.className = 'turboPiTitle';
-        newDiv.innerHTML = `
+	// Ваше оригинальное условие
+	if (
+		(targetDiv && !document.querySelector(".turboPiTitle")) ||
+		(targetDivExtra && !document.querySelector(".turboPiTitle"))
+	) {
+		// Получаем версию с GitHub
+		const remoteVersion = await getRemoteVersion();
+
+		// После ожидания проверяем, не вставил ли блок другой вызов
+		if (document.querySelector(".turboPiTitle")) {
+			tpi_adding_in_progress = false;
+			return;
+		}
+
+		const needUpdate = remoteVersion && remoteVersion !== turboPi__version;
+		const updateWrapperStyle = needUpdate ? "" : 'style="display: none;"';
+
+		const newDiv = document.createElement("div");
+		newDiv.className = "turboPiTitle";
+		newDiv.innerHTML = /*html*/ `
         <div class="tpi-label-update-wrapper" ${updateWrapperStyle}>
             <i class="tpi-label-update-icon">${tpi_i_label_update}</i>
             <p class="tpi-label-update-text">Есть обновление</p>
@@ -183,7 +214,11 @@ async function addTurboPiTitle() {
                 <span class="turboPianimText" style="animation-delay: 300ms;">i</span>
             </div>
             <div class="turboPi__version">Версия: ${turboPi__version}<span class="tpi-version-name">${turboPi__version_name}<span></div>
-            <div class="turboPi__options">
+            <div class="tpi-label-icon-wrapper" tpi-label-state="static">
+				<icon class="tpi-label-icon"></icon>
+				<icon class="tpi-search-scanlogs-progress-icon">${tpi_i_search_progress}</icon>
+			</div>
+			<div class="turboPi__options">
                 <div class="turboPi__options__block" id="tpi-page-main">
                     <div class="turboPI__Autorithation">
                         <div class="tpi-label--user-data" tpi-user-id="0">
@@ -364,14 +399,10 @@ async function addTurboPiTitle() {
                             <a href="https://logistics.market.yandex.ru/sorting-center/21972131/orders/tpiUtilData?tpiUtilData=true" class="hubOption" id="tpi__goTo__inboundsFile">
                                 <i>${tpi_i_label_utilControl}</i>
                                 <div class="hubOption__title">Контроль утиля</div>
-                                <!--<div class="tpi-options--inDevelopment">
-                                    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M446.1 251.6L332 142.7c-1.2-1.1-2.7-1.7-4.1-1.7s-3 .6-4.1 1.7L310 155.9c-1.2 1.1-1.9 2.7-1.9 4.3 0 1.6.7 3.2 1.9 4.3l95.8 91.5-95.8 91.5c-1.2 1.1-1.9 2.7-1.9 4.3 0 1.6.7 3.2 1.9 4.3l13.8 13.2c1.2 1.1 2.6 1.7 4.1 1.7 1.5 0 3-.6 4.1-1.7l114.2-109c1.2-1.1 1.9-2.7 1.9-4.3-.1-1.7-.8-3.2-2-4.4zM106.3 256l95.8-91.5c1.2-1.1 1.9-2.7 1.9-4.3 0-1.6-.7-3.2-1.9-4.3l-13.8-13.2c-1.2-1.1-2.7-1.7-4.1-1.7s-3 .6-4.1 1.7l-114.2 109c-1.2 1.1-1.9 2.7-1.9 4.3 0 1.6.7 3.2 1.9 4.3l114.2 109c1.2 1.1 2.7 1.7 4.1 1.7 1.5 0 3-.6 4.1-1.7l13.8-13.2c1.2-1.1 1.9-2.7 1.9-4.3 0-1.6-.7-3.2-1.9-4.3L106.3 256z"></path>
-                                        <circle cx="192" cy="256" r="22"></circle>
-                                        <circle cx="256" cy="256" r="22"></circle>
-                                        <circle cx="320" cy="256" r="22"></circle>
-                                    </svg>
-                                </div>-->
+                            </a>
+                            <a href="https://logistics.market.yandex.ru/sorting-center/21972131/orders/ar" class="hubOption" id="tpi__goTo__inboundsFile">
+                                <i>${tpi_i_label_ar}</i>
+                                <div class="hubOption__title">Формирование АР</div>
                             </a>
                         </div>
                     </div>
@@ -396,152 +427,179 @@ async function addTurboPiTitle() {
         </div>
         `;
 
-        // Вставляем перед целевым элементом
-        if (targetDiv) targetDiv.parentNode.insertBefore(newDiv, targetDiv);
-        else if (targetDivExtra) targetDivExtra.parentNode.insertBefore(newDiv, targetDivExtra);
+		// Вставляем перед целевым элементом
+		if (targetDiv) targetDiv.parentNode.insertBefore(newDiv, targetDiv);
+		else if (targetDivExtra)
+			targetDivExtra.parentNode.insertBefore(newDiv, targetDivExtra);
 
-        // Далее идёт ваш оригинальный код для аватара и токена (без изменений)
-        const avatarImg = document.querySelector('.UserID-Avatar img');
+		// Далее идёт ваш оригинальный код для аватара и токена (без изменений)
+		const avatarImg = document.querySelector(".UserID-Avatar img");
 
-        function cloneAvatarImage() {
-            if (avatarImg) {
-                const avatarSrc = avatarImg.src;
-                const authAvatar = document.querySelector('.auth__logo__avatar');
-                if (authAvatar) {
-                    authAvatar.style.backgroundImage = `url(${avatarSrc})`;
-                    authAvatar.style.backgroundSize = 'cover';
-                    authAvatar.style.backgroundPosition = 'center';
-                }
-            }
-        }
-        
-        const checkInterval = setInterval(() => {
-            if (avatarImg && avatarImg.src !== 'https://avatars.mds.yandex.net/get-yapic/0/0-0/islands-middle') {
-                cloneAvatarImage();
-                clearInterval(checkInterval);
-            }
-        }, 150);
-        
-        if (avatarImg && avatarImg.src !== 'https://avatars.mds.yandex.net/get-yapic/0/0-0/islands-middle') {
-            cloneAvatarImage();
-        }
+		function cloneAvatarImage() {
+			if (avatarImg) {
+				const avatarSrc = avatarImg.src;
+				const authAvatar = document.querySelector(
+					".auth__logo__avatar",
+				);
+				if (authAvatar) {
+					authAvatar.style.backgroundImage = `url(${avatarSrc})`;
+					authAvatar.style.backgroundSize = "cover";
+					authAvatar.style.backgroundPosition = "center";
+				}
+			}
+		}
 
-        if (tpi_WPversion == "old" || tpi_WPversion == "new") {
-            if (!processTokenAndLogin()) {
-                setTimeout(retryTokenProcessing, TOKEN_RETRY_INTERVAL);
-            }
-        }
-    }
-    tpi_adding_in_progress = false;
-    checkAndInitReminder();
+		const checkInterval = setInterval(() => {
+			if (
+				avatarImg &&
+				avatarImg.src !==
+					"https://avatars.mds.yandex.net/get-yapic/0/0-0/islands-middle"
+			) {
+				cloneAvatarImage();
+				clearInterval(checkInterval);
+			}
+		}, 150);
+
+		if (
+			avatarImg &&
+			avatarImg.src !==
+				"https://avatars.mds.yandex.net/get-yapic/0/0-0/islands-middle"
+		) {
+			cloneAvatarImage();
+		}
+
+		if (tpi_WPversion == "old" || tpi_WPversion == "new") {
+			if (!processTokenAndLogin()) {
+				setTimeout(retryTokenProcessing, TOKEN_RETRY_INTERVAL);
+			}
+		}
+	}
+	tpi_adding_in_progress = false;
+	checkAndInitReminder();
 }
 
 // Вставка напоминания о поставках для старой версии
 function shouldShowReminder() {
-    const now = new Date();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    const seconds = now.getSeconds();
-    const currentTime = hours * 3600 + minutes * 60 + seconds; // время в секундах
-    
-    // Интервалы: 00:00:00 - 07:00:00 (0 - 25200 секунд) и 22:00:00 - 23:59:59 (79200 - 86399 секунд)
-    return (currentTime >= 0 && currentTime <= 25200) || (currentTime >= 79200 && currentTime <= 86399);
+	const now = new Date();
+	const hours = now.getHours();
+	const minutes = now.getMinutes();
+	const seconds = now.getSeconds();
+	const currentTime = hours * 3600 + minutes * 60 + seconds; // время в секундах
+
+	// Интервалы: 00:00:00 - 07:00:00 (0 - 25200 секунд) и 22:00:00 - 23:59:59 (79200 - 86399 секунд)
+	return (
+		(currentTime >= 0 && currentTime <= 25200) ||
+		(currentTime >= 79200 && currentTime <= 86399)
+	);
 }
 
 function updateReminderVisibility() {
-    const reminder = document.querySelector('.tpi-inbounds-reminder-wrapper');
-    const showReminder = shouldShowReminder();
-    
-    if (showReminder && !reminder) {
-        insertReminder();
-    } else if (!showReminder && reminder) {
-        reminder.remove();
-    }
+	const reminder = document.querySelector(".tpi-inbounds-reminder-wrapper");
+	const showReminder = shouldShowReminder();
+
+	if (showReminder && !reminder) {
+		insertReminder();
+	} else if (!showReminder && reminder) {
+		reminder.remove();
+	}
 }
 
 function insertReminder() {
-    if (typeof tpi_WPversion === 'undefined') return;
-    
-    if (tpi_WPversion === "old") {
-        const headerMenu = document.querySelector('ul[data-e2e="headerMenu"]');
-        if (headerMenu) {
-            const nav = headerMenu.closest('nav');
-            if (nav) {
-                const yellowDiv = nav.closest('div');
-                if (yellowDiv) {
-                    const redDiv = yellowDiv.closest('div');
-                    if (redDiv && !redDiv.querySelector('.tpi-inbounds-reminder-wrapper')) {
-                        const reminderHTML = `
+	if (typeof tpi_WPversion === "undefined") return;
+
+	if (tpi_WPversion === "old") {
+		const headerMenu = document.querySelector('ul[data-e2e="headerMenu"]');
+		if (headerMenu) {
+			const nav = headerMenu.closest("nav");
+			if (nav) {
+				const yellowDiv = nav.closest("div");
+				if (yellowDiv) {
+					const redDiv = yellowDiv.closest("div");
+					if (
+						redDiv &&
+						!redDiv.querySelector(".tpi-inbounds-reminder-wrapper")
+					) {
+						const reminderHTML = `
                             <div class="tpi-inbounds-reminder-wrapper">
                                 <icon class="tpi-inbounds-reminder-icon"></icon>
                             </div>
                         `;
-                        yellowDiv.insertAdjacentHTML('afterend', reminderHTML);
-                    }
-                }
-            }
-        }
-    } else if (tpi_WPversion === "new") {
-        const cursorElement = document.querySelector('.cursor-pointer');
-        if (cursorElement && !cursorElement.parentNode.querySelector('.tpi-inbounds-reminder-wrapper')) {
-            const reminderHTML = `
+						yellowDiv.insertAdjacentHTML("afterend", reminderHTML);
+					}
+				}
+			}
+		}
+	} else if (tpi_WPversion === "new") {
+		const cursorElement = document.querySelector(".cursor-pointer");
+		if (
+			cursorElement &&
+			!cursorElement.parentNode.querySelector(
+				".tpi-inbounds-reminder-wrapper",
+			)
+		) {
+			const reminderHTML = `
                 <div class="tpi-inbounds-reminder-wrapper">
                     <icon class="tpi-inbounds-reminder-icon"></icon>
                 </div>
             `;
-            cursorElement.parentNode.insertAdjacentHTML('beforebegin', reminderHTML);
-        }
-    }
+			cursorElement.parentNode.insertAdjacentHTML(
+				"beforebegin",
+				reminderHTML,
+			);
+		}
+	}
 }
 
 function checkAndInitReminder() {
-    if (typeof tpi_WPversion !== 'undefined') {
-        updateReminderVisibility();
-        setInterval(updateReminderVisibility, 30000);
-    } else {
-        setTimeout(checkAndInitReminder, 500);
-    }
+	if (typeof tpi_WPversion !== "undefined") {
+		updateReminderVisibility();
+		setInterval(updateReminderVisibility, 30000);
+	} else {
+		setTimeout(checkAndInitReminder, 500);
+	}
 }
 
 //C-
 
 function checkAndAddTurboPiTitle() {
-    if (!document.querySelector('.turboPiTitle')) {
-        if (!window.tpi_mouse_add_in_progress) {
-            window.tpi_mouse_add_in_progress = true;
-            
-            if (typeof addTurboPiTitle === 'function') {
-                addTurboPiTitle().catch(err => {
-                    console.warn('turboPI: addTurboPiTitle error', err);
-                }).finally(() => {
-                    window.tpi_mouse_add_in_progress = false;
-                });
-            } else {
-                console.warn('turboPI: addTurboPiTitle function not found');
-                window.tpi_mouse_add_in_progress = false;
-            }
-        }
-    }
+	if (!document.querySelector(".turboPiTitle")) {
+		if (!window.tpi_mouse_add_in_progress) {
+			window.tpi_mouse_add_in_progress = true;
+
+			if (typeof addTurboPiTitle === "function") {
+				addTurboPiTitle()
+					.catch((err) => {
+						console.warn("turboPI: addTurboPiTitle error", err);
+					})
+					.finally(() => {
+						window.tpi_mouse_add_in_progress = false;
+					});
+			} else {
+				console.warn("turboPI: addTurboPiTitle function not found");
+				window.tpi_mouse_add_in_progress = false;
+			}
+		}
+	}
 }
 function debounce(func, delay) {
-    let timeoutId;
-    return function(...args) {
-        clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => {
-            func.apply(this, args);
-        }, delay);
-    };
+	let timeoutId;
+	return function (...args) {
+		clearTimeout(timeoutId);
+		timeoutId = setTimeout(() => {
+			func.apply(this, args);
+		}, delay);
+	};
 }
 
 function throttle(func, limit) {
-    let inThrottle;
-    return function(...args) {
-        if (!inThrottle) {
-            func.apply(this, args);
-            inThrottle = true;
-            setTimeout(() => inThrottle = false, limit);
-        }
-    };
+	let inThrottle;
+	return function (...args) {
+		if (!inThrottle) {
+			func.apply(this, args);
+			inThrottle = true;
+			setTimeout(() => (inThrottle = false), limit);
+		}
+	};
 }
 
 let lastMouseX = 0;
@@ -549,61 +607,64 @@ let lastMouseY = 0;
 let mouseMoveCount = 0;
 
 function onMouseMoveHandler(event) {
-    mouseMoveCount++;
-    
-    const currentX = event.clientX;
-    const currentY = event.clientY;
-    
-    const dx = Math.abs(currentX - lastMouseX);
-    const dy = Math.abs(currentY - lastMouseY);
-    
-    if (dx > 5 || dy > 5) {
-        lastMouseX = currentX;
-        lastMouseY = currentY;
-        
-        checkAndAddTurboPiTitle();
-    }
-    
-    if (mouseMoveCount > 100) {
-        mouseMoveCount = 0;
-    }
+	mouseMoveCount++;
+
+	const currentX = event.clientX;
+	const currentY = event.clientY;
+
+	const dx = Math.abs(currentX - lastMouseX);
+	const dy = Math.abs(currentY - lastMouseY);
+
+	if (dx > 5 || dy > 5) {
+		lastMouseX = currentX;
+		lastMouseY = currentY;
+
+		checkAndAddTurboPiTitle();
+	}
+
+	if (mouseMoveCount > 100) {
+		mouseMoveCount = 0;
+	}
 }
 
 const throttledMouseMove = throttle(onMouseMoveHandler, 500);
 const debouncedMouseMove = debounce(onMouseMoveHandler, 300);
 
 function initMouseTracking() {
-    // Проверяем, не добавлен ли уже обработчик
-    if (window.tpi_mouse_tracking_initialized) {
-        return;
-    }
-    
-    // Первая проверка сразу после инициализации
-    setTimeout(checkAndAddTurboPiTitle, 1000);
-    
-    // Добавляем обработчики событий мыши
-    document.addEventListener('mousemove', throttledMouseMove);
-    
-    // Дополнительные события, которые могут указывать на активность пользователя
-    document.addEventListener('click', () => {
-        setTimeout(checkAndAddTurboPiTitle, 100);
-    });
-    
-    document.addEventListener('scroll', throttle(() => {
-        checkAndAddTurboPiTitle();
-    }, 500));
-    
-    // Периодическая проверка на всякий случай (раз в 10 секунд)
-    setInterval(() => {
-        checkAndAddTurboPiTitle();
-    }, 10000);
-    
-    window.tpi_mouse_tracking_initialized = true;
-    console.log('turboPI: Mouse tracking initialized');
+	// Проверяем, не добавлен ли уже обработчик
+	if (window.tpi_mouse_tracking_initialized) {
+		return;
+	}
+
+	// Первая проверка сразу после инициализации
+	setTimeout(checkAndAddTurboPiTitle, 1000);
+
+	// Добавляем обработчики событий мыши
+	document.addEventListener("mousemove", throttledMouseMove);
+
+	// Дополнительные события, которые могут указывать на активность пользователя
+	document.addEventListener("click", () => {
+		setTimeout(checkAndAddTurboPiTitle, 100);
+	});
+
+	document.addEventListener(
+		"scroll",
+		throttle(() => {
+			checkAndAddTurboPiTitle();
+		}, 500),
+	);
+
+	// Периодическая проверка на всякий случай (раз в 10 секунд)
+	setInterval(() => {
+		checkAndAddTurboPiTitle();
+	}, 10000);
+
+	window.tpi_mouse_tracking_initialized = true;
+	console.log("turboPI: Mouse tracking initialized");
 }
 
 function startTurboPITracking() {
-    initMouseTracking();
+	initMouseTracking();
 }
 
-startTurboPITracking()
+startTurboPITracking();
