@@ -43,6 +43,8 @@ const tpi_ar_sc_array = [
 		name: "Софьино ФФЦ",
 		attr: "sof",
 		search_title: "ООО «Маркет.Операции» (Московская область, Софьино)",
+		anchor: 4,
+		name_anchor: "Софьино все СЦ",
 	},
 	{
 		id: 5,
@@ -86,7 +88,58 @@ const tpi_ar_sc_array = [
 		attr: "belgorod",
 		search_title: "СЦ МК Белгород",
 	},
+	{
+		id: 12,
+		name: "Софьино КГТ",
+		attr: "sof",
+		search_title: "ООО «Маркет.Операции» (Софьино КГТ)",
+		anchor: 4,
+		source_name: "KGT",
+	},
+	{
+		id: 13,
+		name: "Софьино Суперсклад",
+		attr: "sof",
+		search_title: "Яндекс.Маркет (Софьино Суперсклад)",
+		anchor: 4,
+		source_name: "SUP",
+	},
 ];
+
+//@ Возвращает группы СЦ
+function tpi_ar_get_sc_groups() {
+	const byAnchor = new Map();
+	const result = [];
+
+	tpi_ar_sc_array.forEach((sc) => {
+		if (sc.anchor) {
+			if (!byAnchor.has(sc.anchor)) {
+				byAnchor.set(sc.anchor, {
+					anchorId: sc.anchor,
+					members: [],
+					leader: null,
+				});
+			}
+			const g = byAnchor.get(sc.anchor);
+			g.members.push(sc);
+			if (sc.name_anchor) g.leader = sc;
+		} else {
+			result.push({
+				anchorId: sc.id,
+				members: [sc],
+				leader: sc,
+			});
+		}
+	});
+
+	byAnchor.forEach((g) => {
+		if (!g.leader) g.leader = g.members[0];
+		result.push(g);
+	});
+
+	result.sort((a, b) => a.leader.id - b.leader.id);
+	return result;
+}
 
 // ! ИКОНКИ
 // ! ИКОНКИ
@@ -392,10 +445,11 @@ const tpi_ar_search_status = [
 							<p>Сформировать список</p>
 						</button>
 					</div>
-					<ul class="tpi-ar--welcome-sc-list">
-						${tpi_ar_sc_array
-							.map(
-								(sc) => /*html*/ `
+						<ul class="tpi-ar--welcome-sc-list">
+							${tpi_ar_sc_array
+								.filter((sc) => !sc.anchor || sc.name_anchor)
+								.map(
+									(sc) => /*html*/ `
 							<li class="tpi-ar--welcome-sc-list-item" tpi-ar-emblem-id="${sc.attr}" style="--indx: ${sc.id}">
 								<div class="tpi-ar--welcome-sc-list-item-container">
 									<div class="tpi-ar--welcome-item-title-icon-wrapper" tpi-ar-status="static">
@@ -405,7 +459,7 @@ const tpi_ar_search_status = [
 											${tpi_ar_icon_welcome_status_ERROR}
 										</icon>
 									</div>
-									<h1 class="tpi-ar--welcome-item-title">${sc.name}</h1>
+									<h1 class="tpi-ar--welcome-item-title">${sc.name_anchor || sc.name}</h1>
 								</div>
 								<div class="tpi-ar--welcome-sc-list-item-container">
 									<ul class="tpi-ar--welcome-status-list-wrapper">
@@ -458,8 +512,8 @@ const tpi_ar_search_status = [
 								</div>
 							</li>
 						`,
-							)
-							.join("")}
+								)
+								.join("")}
 					</ul>
 				</div>
 			</div>
@@ -516,7 +570,6 @@ const tpi_ar_search_status = [
 				return true;
 			}
 
-			// ─── Ветка для logistics.market.yandex.ru/orders/ar ───
 			if (
 				location.hostname === "logistics.market.yandex.ru" &&
 				location.pathname.includes("/orders/ar")
@@ -779,12 +832,12 @@ async function tpi_ar_fetch_excel_stats(sortingCenterId, routeId) {
 				.includes(needle.toLowerCase()),
 		);
 
-	const statusColIndex = findCol("расширенный статус");
+	const statusColIndex = findCol("статус грузоместа");
 	const orderColIndex = findCol("номер заказа");
 	const sortableColIndex = findCol("код грузоместа");
 
 	if (statusColIndex === -1)
-		throw new Error("Столбец 'Расширенный статус' не найден");
+		throw new Error("Столбец 'Статус грузоместа' не найден");
 
 	const filteredOrders = new Set();
 	const filteredSortables = new Set();
@@ -814,7 +867,7 @@ async function tpi_ar_fetch_excel_stats(sortingCenterId, routeId) {
 				? String(row[sortableColIndex] || "").trim()
 				: "";
 
-		if (status === "Ожидает прибытия, прямой поток") {
+		if (status === "Ожидает приемки") {
 			waitingCount++;
 			if (orderNum) filteredOrders.add(orderNum);
 			if (sortableCode) filteredSortables.add(sortableCode);
@@ -980,7 +1033,9 @@ async function tpi_ar_init_opko_data() {
 						sortingCenterId,
 						date,
 					);
-					const inbounds = raw.filter((i) => i.status !== "CREATED");
+					const inbounds = raw.filter(
+						(i) => i.status !== "CREATED" && i.status !== "ARRIVED",
+					);
 					return { sc, inbounds, error: null };
 				} catch (e) {
 					console.log(`[TPI-AR] OPKO init error for ${sc.name}:`, e);
@@ -998,7 +1053,7 @@ async function tpi_ar_init_opko_data() {
 			inbounds.forEach((inb) => {
 				if (["ARRIVED", "IN_PROGRESS"].includes(inb.status)) {
 					notSignedCount++;
-				} else if (inb.status === "FIXED") {
+				} else if (inb.status === "SIGNED") {
 					arFormingCount++;
 				}
 			});
@@ -1043,7 +1098,7 @@ async function tpi_ar_init_opko_data() {
 
 			const title = document.createElement("h1");
 			title.className = "tpi-ar--opko-sc-item-title";
-			title.textContent = sc.name;
+			title.textContent = `${sc.name} (${inbounds.length})`;
 			card.appendChild(title);
 
 			const list = document.createElement("ul");
@@ -1237,18 +1292,24 @@ async function tpi_ar_fetch_discrepancy_act(sortingCenterId, externalId) {
 }
 
 //@ Генерирует Excel файл по шаблону Акта с формулами, пустыми строками и точным выравниванием
-function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
+function tpi_ar_generate_excel_file(rows, routeIds, dateStr, scName) {
 	if (!window.XLSX) return null;
 
 	const d = new Date(dateStr);
 	const dd = String(d.getDate()).padStart(2, "0");
 	const mm = String(d.getMonth() + 1).padStart(2, "0");
 	const yyyy = d.getFullYear();
-	const formattedDate = `${dd}.${mm}.${yyyy}`; // Формат dd.mm.yyyy
+	const formattedDate = `${dd}.${mm}.${yyyy}`;
+
+	const idsArray = Array.isArray(routeIds) ? routeIds : [routeIds];
+	const isMulti = idsArray.length > 1;
+	const routeText = isMulti
+		? `№ № ${idsArray.join(", ")} от`
+		: `№ ${idsArray[0]} от`;
 
 	const aoa = [
 		["АКТ об установленных расхождениях к АКТАМ", "", "", "", "", ""],
-		["", `№ ${routeId} от`, formattedDate, "", "", ""],
+		["", routeText, formattedDate, "", "", ""],
 		[
 			"Дата прибытия Отправлений на склад Исполнителя",
 			"",
@@ -1287,35 +1348,30 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 		],
 	];
 
-	// 1. Заполняем реальными данными
 	rows.forEach((row, idx) => {
 		aoa.push([
 			idx + 1,
 			row.order || "",
 			row.sortable || "",
 			row.source || "",
-			"недостача отправлений", // Принудительно ставим этот текст
+			"недостача отправлений",
 			1,
 		]);
 	});
 
-	// 2. Добавляем 10 пустых строк для ручного заполнения
 	const actualDataCount = rows.length;
 	for (let i = 0; i < 10; i++) {
 		aoa.push([actualDataCount + i + 1, "", "", "", "", 1]);
 	}
 
-	const totalStartRowIndex = aoa.length; // Индекс массива, с которого начинаются итоги
-	const excelStartRow = 11; // Данные начинаются с 11-й строки Excel
-	const excelEndRow = totalStartRowIndex; // Последняя строка с данными (и пустыми)
+	const totalStartRowIndex = aoa.length;
+	const excelStartRow = 11;
+	const excelEndRow = totalStartRowIndex;
 
-	// 3. Добавляем строки для итогов (значения вставим позже как формулы)
 	aoa.push(["Итого (недостача отправлений)", "", "", "", "", ""]);
 	aoa.push(["Итого (поврежденных отправлений)", "", "", "", "", ""]);
 	aoa.push(["Итого (неопознанных отправлений)", "", "", "", "", ""]);
 	aoa.push(["Итого (излишки отправлений)", "", "", "", "", ""]);
-
-	// Отступы и подписи
 	aoa.push([]);
 	aoa.push([]);
 	aoa.push(["Акт составили:", "", "Твердовская В.А.", "", "", ""]);
@@ -1328,10 +1384,8 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 
 	const ws = XLSX.utils.aoa_to_sheet(aoa);
 
-	// 4. Внедряем формулы (на английском языке, без знака "=")
-	const totalRowExcel = totalStartRowIndex + 1; // +1, т.к. в Excel нумерация с 1
+	const totalRowExcel = totalStartRowIndex + 1;
 
-	// F - это колонка "Кол-во мест", E - "Вид расхождения"
 	ws[`F${totalRowExcel}`] = {
 		t: "n",
 		f: `SUM(F${excelStartRow}:F${excelEndRow})`,
@@ -1353,14 +1407,13 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 		v: 0,
 	};
 
-	// 5. Настройки ширины и объединения
 	ws["!cols"] = [
-		{ wch: 38 }, // A
-		{ wch: 25 }, // B
-		{ wch: 25 }, // C
-		{ wch: 15 }, // D
-		{ wch: 35 }, // E
-		{ wch: 12 }, // F
+		{ wch: 38 },
+		{ wch: 25 },
+		{ wch: 25 },
+		{ wch: 15 },
+		{ wch: 35 },
+		{ wch: 12 },
 	];
 
 	ws["!merges"] = [
@@ -1403,7 +1456,6 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 		},
 	];
 
-	// 6. Стилизация
 	const range = XLSX.utils.decode_range(ws["!ref"]);
 	const thinBorder = {
 		top: { style: "thin", color: { rgb: "000000" } },
@@ -1417,13 +1469,11 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 			const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
 			if (!ws[cellAddress]) ws[cellAddress] = { t: "s", v: "" };
 
-			// Базовый стиль
 			ws[cellAddress].s = {
 				alignment: { vertical: "center", wrapText: true },
 				font: { name: "Arial", sz: 10 },
 			};
 
-			// Заголовок
 			if (R === 0) {
 				ws[cellAddress].s.font = { name: "Arial", sz: 12, bold: true };
 				ws[cellAddress].s.alignment = {
@@ -1432,13 +1482,18 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 				};
 			}
 
-			// Шапка (Номер акта, дата)
 			if (R === 1 || R === 2) {
-				ws[cellAddress].s.font = { name: "Arial", sz: 11, bold: true };
+				const isMultiHeaderCell = R === 1 && C === 1 && isMulti;
+				ws[cellAddress].s.font = {
+					name: "Arial",
+					sz: isMultiHeaderCell ? 8 : 11,
+					bold: true,
+				};
 				if (C === 1)
 					ws[cellAddress].s.alignment = {
 						horizontal: "right",
 						vertical: "center",
+						wrapText: isMultiHeaderCell,
 					};
 				if (C === 2)
 					ws[cellAddress].s.alignment = {
@@ -1447,12 +1502,10 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 					};
 			}
 
-			// Жирные лейблы
 			if (R >= 3 && R <= 6 && C === 0) {
 				ws[cellAddress].s.font = { name: "Arial", sz: 10, bold: true };
 			}
 
-			// Шапка таблицы
 			if (R === 9) {
 				ws[cellAddress].s.font = { name: "Arial", sz: 10, bold: true };
 				ws[cellAddress].s.alignment = {
@@ -1463,7 +1516,6 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 				ws[cellAddress].s.border = thinBorder;
 			}
 
-			// Таблица и пустые строки
 			if (R >= 10 && R < totalStartRowIndex) {
 				ws[cellAddress].s.border = thinBorder;
 				ws[cellAddress].s.alignment = {
@@ -1508,7 +1560,6 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 				}
 			}
 
-			// Итоги
 			if (R >= totalStartRowIndex && R <= totalStartRowIndex + 3) {
 				ws[cellAddress].s.border = thinBorder;
 				ws[cellAddress].s.font = { name: "Arial", sz: 10, bold: true };
@@ -1526,7 +1577,6 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 				}
 			}
 
-			// Подписи
 			if (R >= totalStartRowIndex + 5) {
 				if (C === 0) {
 					if (
@@ -1555,7 +1605,7 @@ function tpi_ar_generate_excel_file(rows, routeId, dateStr, scName) {
 	return XLSX.write(wb, { bookType: "xlsx", type: "base64" });
 }
 
-//@ Формирует списки заказов, обрабатывает каждый день выбранного диапазона и генерирует файлы
+//@ Формирует списки заказов
 async function tpi_ar_create_list() {
 	const btn = document.querySelector(".tpi-ar--create-list");
 	const setBtnState = (state) => {
@@ -1564,13 +1614,16 @@ async function tpi_ar_create_list() {
 		btn.disabled = state === "loading";
 	};
 
-	tpi_ar_sc_array.forEach((sc) => {
-		tpi_ar_set_title_status(sc.attr, "static");
-		tpi_ar_set_step_status(sc.attr, "finde_ar_number", "static");
-		tpi_ar_set_step_status(sc.attr, "filtering_ar_file", "static");
-		tpi_ar_set_step_status(sc.attr, "finde_opko_routes", "static");
-		tpi_ar_set_step_status(sc.attr, "filtering_opko_files", "static");
-		tpi_ar_set_step_status(sc.attr, "new_filte_forming", "static");
+	const scGroups = tpi_ar_get_sc_groups();
+
+	scGroups.forEach((group) => {
+		const attr = group.leader.attr;
+		tpi_ar_set_title_status(attr, "static");
+		tpi_ar_set_step_status(attr, "finde_ar_number", "static");
+		tpi_ar_set_step_status(attr, "filtering_ar_file", "static");
+		tpi_ar_set_step_status(attr, "finde_opko_routes", "static");
+		tpi_ar_set_step_status(attr, "filtering_opko_files", "static");
+		tpi_ar_set_step_status(attr, "new_filte_forming", "static");
 	});
 	setBtnState("loading");
 
@@ -1595,8 +1648,8 @@ async function tpi_ar_create_list() {
 	const scMatch = location.pathname.match(/sorting-center\/(\d+)/);
 	const sortingCenterId = scMatch ? scMatch[1] : null;
 	if (!sortingCenterId) {
-		tpi_ar_sc_array.forEach((sc) =>
-			tpi_ar_set_title_status(sc.attr, "error"),
+		scGroups.forEach((group) =>
+			tpi_ar_set_title_status(group.leader.attr, "error"),
 		);
 		setBtnState("static");
 		return null;
@@ -1608,7 +1661,6 @@ async function tpi_ar_create_list() {
 		tpi_ar_format_local_date(new Date());
 	const endStr = calendarWrapper?.dataset.selectedDateEnd || startStr;
 
-	// Формируем массив дат
 	const dateList = [];
 	let curr = new Date(startStr);
 	const end = new Date(endStr);
@@ -1629,13 +1681,21 @@ async function tpi_ar_create_list() {
 	window.tpiArFilesCache = window.tpiArFilesCache || {};
 
 	await Promise.all(
-		tpi_ar_sc_array.map(async (sc) => {
+		scGroups.map(async (group) => {
+			const leader = group.leader;
+			const leaderAttr = leader.attr;
+			const displayName = leader.name_anchor || leader.name;
+
 			let errorText =
 				"Ошибка при формировании одного из итоговых файлов<br> Пишите Диме, такую ошибку вы не должны были никогда увидеть 😥";
 			try {
-				tpi_ar_set_step_status(sc.attr, "finde_ar_number", "searching");
 				tpi_ar_set_step_status(
-					sc.attr,
+					leaderAttr,
+					"finde_ar_number",
+					"searching",
+				);
+				tpi_ar_set_step_status(
+					leaderAttr,
 					"filtering_ar_file",
 					"searching",
 				);
@@ -1651,196 +1711,227 @@ async function tpi_ar_create_list() {
 
 				for (const d of dateList) {
 					try {
-						const items = await tpi_ar_fetch_route(
-							sc,
-							sortingCenterId,
-							d,
-						);
-						if (items && items.length > 0) {
-							hasAnyRoutes = true;
-							if (!firstRouteId) firstRouteId = items[0].id;
+						let dailyData = [];
+						const dFmt = tpi_ar_date_to_ddmm(d);
+						const routeIdsToday = [];
 
-							let dailyData = [];
-							const dFmt = tpi_ar_date_to_ddmm(d);
-
-							//! Данные АР — по каждому маршруту
-							//! Данные АР — по каждому маршруту
-							for (const item of items) {
-								const arStats = await tpi_ar_fetch_excel_stats(
-									sortingCenterId,
-									item.id,
-								);
-								arStats.uniqueOrders.forEach((o) =>
-									scOrders.add(o),
-								);
-								arStats.uniqueSortables.forEach((s) =>
-									scSortables.add(s),
-								);
-								totalWaiting += arStats.waitingCount;
-								totalDeleted += arStats.deletedCount;
-								if (arStats.rawData) {
-									arStats.rawData.forEach((r) => {
-										r.source = `АР ${dFmt}`;
-									});
-									dailyData.push(...arStats.rawData);
-								}
-							}
-
-							//! Данные ОПКО — ОДИН раз на дату (вне цикла по маршрутам!)
+						for (const sc of group.members) {
 							try {
-								tpi_ar_set_step_status(
-									sc.attr,
-									"finde_opko_routes",
-									"searching",
+								const items = await tpi_ar_fetch_route(
+									sc,
+									sortingCenterId,
+									d,
 								);
-								tpi_ar_set_step_status(
-									sc.attr,
-									"filtering_opko_files",
-									"searching",
-								);
+								if (items && items.length > 0) {
+									hasAnyRoutes = true;
+									if (!firstRouteId)
+										firstRouteId = items[0].id;
 
-								const prevDateObj = new Date(d);
-								prevDateObj.setDate(prevDateObj.getDate() - 1);
-								const prevDateStr =
-									tpi_ar_format_local_date(prevDateObj);
-
-								const inboundsCurrentRaw =
-									await tpi_ar_fetch_inbounds(
-										sc,
-										sortingCenterId,
-										d,
-									);
-								const inboundsPrevRaw =
-									await tpi_ar_fetch_inbounds(
-										sc,
-										sortingCenterId,
-										prevDateStr,
-									);
-
-								const inboundsCurrent = inboundsCurrentRaw.map(
-									(inb) => ({ ...inb, dateStr: d }),
-								);
-								const inboundsPrev = inboundsPrevRaw.map(
-									(inb) => ({ ...inb, dateStr: prevDateStr }),
-								);
-								const allInbounds = [
-									...inboundsCurrent,
-									...inboundsPrev,
-								];
-
-								allInbounds.forEach((inb) =>
-									allExternalIds.push({
-										СЦ: sc.name,
-										externalId: inb.externalId,
-										status: inb.status,
-									}),
-								);
-
-								const fixedInbounds = allInbounds.filter(
-									(i) => i.status === "FIXED",
-								);
-
-								//@ Дедупликация: одна поставка из current+prev не должна попасть в файл дважды
-								const seenOpkoIds = new Set();
-
-								for (const inb of fixedInbounds) {
-									if (seenOpkoIds.has(inb.externalId))
-										continue;
-									seenOpkoIds.add(inb.externalId);
-
-									const opkoStats =
-										await tpi_ar_fetch_discrepancy_act(
-											sortingCenterId,
-											inb.externalId,
+									for (const item of items) {
+										routeIdsToday.push(item.id);
+										const arStats =
+											await tpi_ar_fetch_excel_stats(
+												sortingCenterId,
+												item.id,
+											);
+										arStats.uniqueOrders.forEach((o) =>
+											scOrders.add(o),
 										);
-									opkoStats.orderNumbers.forEach((o) =>
-										scOrders.add(o),
-									);
-									opkoStats.sortableNumbers.forEach((s) =>
-										scSortables.add(s),
-									);
-									totalOpko += opkoStats.sortableNumbers.size;
-									allDiscrepancies.push({
-										СЦ: sc.name,
-										externalId: inb.externalId,
-										Заказов: opkoStats.orderNumbers.size,
-										Грузомест:
-											opkoStats.sortableNumbers.size,
-									});
-									if (opkoStats.rawData) {
-										const inbFmt = tpi_ar_date_to_ddmm(
-											inb.dateStr,
+										arStats.uniqueSortables.forEach((s) =>
+											scSortables.add(s),
 										);
-										opkoStats.rawData.forEach((r) => {
-											r.source = `ОПКО ${inbFmt}`;
-										});
-										dailyData.push(...opkoStats.rawData);
+										totalWaiting += arStats.waitingCount;
+										totalDeleted += arStats.deletedCount;
+										if (arStats.rawData) {
+											const arPrefix = sc.source_name
+												? `АР_${sc.source_name}`
+												: "АР";
+											arStats.rawData.forEach((r) => {
+												r.source = `${arPrefix} ${dFmt}`;
+											});
+											dailyData.push(...arStats.rawData);
+										}
+									}
+
+									try {
+										tpi_ar_set_step_status(
+											leaderAttr,
+											"finde_opko_routes",
+											"searching",
+										);
+										tpi_ar_set_step_status(
+											leaderAttr,
+											"filtering_opko_files",
+											"searching",
+										);
+
+										const prevDateObj = new Date(d);
+										prevDateObj.setDate(
+											prevDateObj.getDate() - 1,
+										);
+										const prevDateStr =
+											tpi_ar_format_local_date(
+												prevDateObj,
+											);
+
+										const inboundsCurrentRaw =
+											await tpi_ar_fetch_inbounds(
+												sc,
+												sortingCenterId,
+												d,
+											);
+										const inboundsPrevRaw =
+											await tpi_ar_fetch_inbounds(
+												sc,
+												sortingCenterId,
+												prevDateStr,
+											);
+
+										const inboundsCurrent =
+											inboundsCurrentRaw.map((inb) => ({
+												...inb,
+												dateStr: d,
+											}));
+										const inboundsPrev =
+											inboundsPrevRaw.map((inb) => ({
+												...inb,
+												dateStr: prevDateStr,
+											}));
+										const allInbounds = [
+											...inboundsCurrent,
+											...inboundsPrev,
+										];
+
+										allInbounds.forEach((inb) =>
+											allExternalIds.push({
+												СЦ: sc.name,
+												externalId: inb.externalId,
+												status: inb.status,
+											}),
+										);
+
+										const fixedInbounds =
+											allInbounds.filter(
+												(i) => i.status === "FIXED",
+											);
+										const seenOpkoIds = new Set();
+
+										for (const inb of fixedInbounds) {
+											if (seenOpkoIds.has(inb.externalId))
+												continue;
+											seenOpkoIds.add(inb.externalId);
+
+											const opkoStats =
+												await tpi_ar_fetch_discrepancy_act(
+													sortingCenterId,
+													inb.externalId,
+												);
+											opkoStats.orderNumbers.forEach(
+												(o) => scOrders.add(o),
+											);
+											opkoStats.sortableNumbers.forEach(
+												(s) => scSortables.add(s),
+											);
+											totalOpko +=
+												opkoStats.sortableNumbers.size;
+											allDiscrepancies.push({
+												СЦ: sc.name,
+												externalId: inb.externalId,
+												Заказов:
+													opkoStats.orderNumbers.size,
+												Грузомест:
+													opkoStats.sortableNumbers
+														.size,
+											});
+											if (opkoStats.rawData) {
+												const inbFmt =
+													tpi_ar_date_to_ddmm(
+														inb.dateStr,
+													);
+												const opkoPrefix =
+													sc.source_name
+														? `ОПКО_${sc.source_name}`
+														: "ОПКО";
+												opkoStats.rawData.forEach(
+													(r) => {
+														r.source = `${opkoPrefix} ${inbFmt}`;
+													},
+												);
+												dailyData.push(
+													...opkoStats.rawData,
+												);
+											}
+										}
+									} catch (e) {
+										console.log(
+											`[TPI-AR] OPKO error for date ${d} / ${sc.name}:`,
+											e,
+										);
 									}
 								}
 							} catch (e) {
 								console.log(
-									`[TPI-AR] OPKO error for date ${d} / ${sc.name}:`,
+									`[TPI-AR] Error for ${sc.name} on date ${d}:`,
 									e,
 								);
 							}
+						}
 
-							if (dailyData.length > 0) {
-								const base64 = tpi_ar_generate_excel_file(
-									dailyData,
-									firstRouteId,
-									d,
-									sc.name,
-								);
-								const fileId = `${sc.attr}_${d}`;
-								window.tpiArFilesCache[fileId] = {
-									base64,
-									date: d,
-									scName: sc.name,
-								};
-								scFiles.push({
-									date: d,
-									fileId,
-									rowCount: dailyData.length,
-								});
-							}
+						if (dailyData.length > 0) {
+							const base64 = tpi_ar_generate_excel_file(
+								dailyData,
+								routeIdsToday,
+								d,
+								displayName,
+							);
+							const fileId = `${leaderAttr}_${d}`;
+							window.tpiArFilesCache[fileId] = {
+								base64,
+								date: d,
+								scName: displayName,
+							};
+							scFiles.push({
+								date: d,
+								fileId,
+								rowCount: dailyData.length,
+							});
 						}
 					} catch (e) {
 						console.log(
-							`[TPI-AR] Error for ${sc.name} on date ${d}:`,
+							`[TPI-AR] Error for group ${displayName} on date ${d}:`,
 							e,
 						);
 					}
 				}
 
 				if (!hasAnyRoutes) {
-					//@ Не ошибка — просто нет маршрутов за выбранные даты.
-					//@ Устанавливаем пустые данные, чтобы карточка показала "Расхождений нет"
-					tpi_ar_set_step_status(sc.attr, "finde_ar_number", "found");
 					tpi_ar_set_step_status(
-						sc.attr,
+						leaderAttr,
+						"finde_ar_number",
+						"found",
+					);
+					tpi_ar_set_step_status(
+						leaderAttr,
 						"filtering_ar_file",
 						"found",
 					);
 					tpi_ar_set_step_status(
-						sc.attr,
+						leaderAttr,
 						"finde_opko_routes",
 						"found",
 					);
 					tpi_ar_set_step_status(
-						sc.attr,
+						leaderAttr,
 						"filtering_opko_files",
 						"found",
 					);
 					tpi_ar_set_step_status(
-						sc.attr,
+						leaderAttr,
 						"new_filte_forming",
 						"found",
 					);
 
-					console.log(
-						`[TPI-AR] ${sc.name} → orders=${scOrders.size}, sortables=${scSortables.size}`,
-					);
-					resultsBySc[sc.attr] = {
+					resultsBySc[leaderAttr] = {
 						id: firstRouteId,
 						stats: {
 							waitingCount: totalWaiting,
@@ -1850,25 +1941,37 @@ async function tpi_ar_create_list() {
 							opkoCount: totalOpko,
 						},
 						files: scFiles,
-						scName: sc.name,
+						scName: displayName,
 						errorText: null,
 					};
 
-					tpi_ar_set_title_status(sc.attr, "found");
+					tpi_ar_set_title_status(leaderAttr, "found");
 					return;
 				}
 
-				tpi_ar_set_step_status(sc.attr, "finde_ar_number", "found");
-				tpi_ar_set_step_status(sc.attr, "filtering_ar_file", "found");
-				tpi_ar_set_step_status(sc.attr, "finde_opko_routes", "found");
+				tpi_ar_set_step_status(leaderAttr, "finde_ar_number", "found");
 				tpi_ar_set_step_status(
-					sc.attr,
+					leaderAttr,
+					"filtering_ar_file",
+					"found",
+				);
+				tpi_ar_set_step_status(
+					leaderAttr,
+					"finde_opko_routes",
+					"found",
+				);
+				tpi_ar_set_step_status(
+					leaderAttr,
 					"filtering_opko_files",
 					"found",
 				);
-				tpi_ar_set_step_status(sc.attr, "new_filte_forming", "found");
+				tpi_ar_set_step_status(
+					leaderAttr,
+					"new_filte_forming",
+					"found",
+				);
 
-				resultsBySc[sc.attr] = {
+				resultsBySc[leaderAttr] = {
 					id: firstRouteId,
 					stats: {
 						waitingCount: totalWaiting,
@@ -1878,21 +1981,21 @@ async function tpi_ar_create_list() {
 						opkoCount: totalOpko,
 					},
 					files: scFiles,
-					scName: sc.name,
+					scName: displayName,
 					errorText: null,
 				};
 
-				tpi_ar_set_title_status(sc.attr, "found");
+				tpi_ar_set_title_status(leaderAttr, "found");
 			} catch (e) {
-				resultsBySc[sc.attr] = {
+				resultsBySc[leaderAttr] = {
 					id: null,
 					stats: null,
 					files: [],
-					scName: sc.name,
+					scName: displayName,
 					errorText,
 				};
-				tpi_ar_set_title_status(sc.attr, "error");
-				console.log(`[TPI-AR] Ошибка ${sc.name}:`, e);
+				tpi_ar_set_title_status(leaderAttr, "error");
+				console.log(`[TPI-AR] Ошибка ${displayName}:`, e);
 			}
 		}),
 	);
@@ -1900,11 +2003,12 @@ async function tpi_ar_create_list() {
 	if (allExternalIds.length > 0) console.table(allExternalIds);
 	if (allDiscrepancies.length > 0) console.table(allDiscrepancies);
 
-	const tableData = tpi_ar_sc_array.map((sc) => {
-		const r = resultsBySc[sc.attr] || {};
+	const tableData = scGroups.map((group) => {
+		const leader = group.leader;
+		const r = resultsBySc[leader.attr] || {};
 		const stats = r.stats || {};
 		return {
-			СЦ: sc.name,
+			СЦ: leader.name_anchor || leader.name,
 			"ID маршрута": r.id ?? "—",
 			Заказы: stats.ordersCount ?? 0,
 			Грузоместа: stats.sortablesCount ?? 0,
@@ -1916,11 +2020,12 @@ async function tpi_ar_create_list() {
 	});
 	console.table(tableData);
 
-	const cardsHTML = tpi_ar_sc_array
-		.map((sc) => {
-			const r = resultsBySc[sc.attr] || {};
+	const cardsHTML = scGroups
+		.map((group) => {
+			const leader = group.leader;
+			const r = resultsBySc[leader.attr] || {};
 			return tpi_ar_build_card_html(
-				sc,
+				leader,
 				r.stats,
 				r.id,
 				r.errorText,
@@ -1953,8 +2058,9 @@ async function tpi_ar_create_list() {
 			opko: 0,
 		};
 
-		tpi_ar_sc_array.forEach((sc) => {
-			const s = resultsBySc[sc.attr]?.stats;
+		scGroups.forEach((group) => {
+			const leader = group.leader;
+			const s = resultsBySc[leader.attr]?.stats;
 			if (!s) return;
 			totals.orders += s.ordersCount || 0;
 			totals.sortables += s.sortablesCount || 0;
@@ -1979,7 +2085,6 @@ async function tpi_ar_create_list() {
 
 	if (welcomeBlock) {
 		welcomeBlock.setAttribute("tpi-ar-section-state", "anim");
-
 		setTimeout(() => {
 			welcomeBlock.setAttribute("tpi-ar-section-state", "hidden");
 			renderCards();
@@ -2025,7 +2130,6 @@ function tpi_ar_build_card_html(
 	const opkoCount = stats?.opkoCount ?? 0;
 	const status = errorText ? "error" : "found";
 
-	// Проверяем, все ли счетчики равны нулю
 	const isAllZero =
 		ordersCount === 0 &&
 		sortablesCount === 0 &&
@@ -2033,7 +2137,6 @@ function tpi_ar_build_card_html(
 		deletedCount === 0 &&
 		opkoCount === 0;
 
-	// Показываем заглушку, только если нет ошибки и все счетчики по нулям
 	const showNothing = !errorText && isAllZero;
 
 	const buttonsHtml = (files || [])
@@ -2063,7 +2166,7 @@ function tpi_ar_build_card_html(
 		<div class="tpi-ar--section-card" tpi-ar-card-id="${sc.id}" tpi-ar-status="${status}" style="--indx: ${sc.id}">
 			<div class="tpi-ar--section-card-title-wrapper">
 				<span class="tpi-ar--section-card-emblem" tpi-ar-emblem-id="${sc.attr}">${media}</span>
-				<h1 class="tpi-ar--section-card-title">${sc.name}</h1>
+				<h1 class="tpi-ar--section-card-title">${sc.name_anchor || sc.name}</h1>
 				<div class="tpi-ar--section-card-status" tpi-ar-status="${status}">
 					${tpi_ar_search_status
 						.map(
